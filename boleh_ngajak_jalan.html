@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boleh Ngajak Jalan?</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #ffe8e6 0%, #fff8f5 45%, #f9f2ff 100%);
+      color: #2d2626;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(225, 91, 100, 0.12);
+      box-shadow: 0 20px 50px rgba(180, 90, 95, 0.08);
+    }
+
+    .fade-in {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    .float-icon {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    .vibe-card {
+      transition: all 0.2s ease;
+    }
+
+    .vibe-card.selected {
+      border-color: #e15b64;
+      background-color: #fff2f3;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(225, 91, 100, 0.12);
+    }
+
+    .chip-btn {
+      transition: all 0.18s ease;
+    }
+
+    .chip-btn.selected {
+      background-color: #e15b64;
+      color: #ffffff;
+      border-color: #e15b64;
+    }
+
+    #btn-no {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+    }
+
+    .toast {
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+
+  <!-- Top Controls -->
+  <div class="w-full max-w-md flex items-center justify-between mb-3 px-1">
+    <div id="step-indicator" class="text-xs font-semibold text-rose-500/80 tracking-wide uppercase">
+      Sebuah Ajakan Kecil
+    </div>
+    <button id="toggle-edit-btn" type="button"
+      class="text-xs font-medium text-neutral-500 hover:text-rose-500 bg-white/80 hover:bg-white px-3 py-1.5 rounded-full border border-neutral-200/80 shadow-sm transition cursor-pointer">
+      Edit buat doi ✏️
+    </button>
+  </div>
+
+  <!-- Main Card -->
+  <main class="glass-card w-full max-w-md rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+
+    <!-- Step 1: The Ask -->
+    <section id="step-1" class="fade-in text-center">
+      <div class="flex justify-center mb-5">
+        <div class="w-20 h-20 rounded-2xl bg-amber-50 flex items-center justify-center float-icon shadow-inner text-4xl" aria-hidden="true">
+          👋
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 mb-2">
+        Hai, <span id="display-her-name" class="text-rose-500">Kamu</span> ✨
+      </h1>
+      <p id="display-intro" class="text-sm sm:text-base text-neutral-600 leading-relaxed mb-7">
+        Lagi kepikiran terus nih, mumpung sebentar lagi akhir pekan... boleh nggak aku ngajak kamu jalan bareng?
+      </p>
+
+      <div id="ask-actions" class="relative min-h-[112px] flex flex-col items-center justify-start gap-3">
+        <button id="btn-yes" type="button"
+          class="w-full py-3.5 px-6 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-semibold text-base shadow-lg shadow-rose-200 transition cursor-pointer">
+          Boleh dong! 😊
+        </button>
+
+        <button id="btn-no" type="button"
+          class="w-full py-3 px-5 rounded-2xl bg-neutral-100 hover:bg-neutral-200 text-neutral-600 font-medium text-sm cursor-pointer">
+          Hmm, pikir dulu deh
+        </button>
+      </div>
+
+      <p id="no-hint" class="text-xs text-rose-500 font-medium mt-2 min-h-[18px]"></p>
+
+      <button id="btn-polite-pass" type="button"
+        class="hidden mt-3 text-xs text-neutral-400 hover:text-neutral-600 underline underline-offset-4 cursor-pointer">
+        Seriusan lagi nggak bisa minggu ini
+      </button>
+    </section>
+
+    <!-- Gentle Pass State -->
+    <section id="step-pass" class="hidden fade-in text-center py-4">
+      <div class="text-5xl mb-4">😌</div>
+      <h2 class="text-xl font-bold text-neutral-900 mb-2">Nggak apa-apa banget kok!</h2>
+      <p class="text-sm text-neutral-600 leading-relaxed mb-6">
+        Santai aja ya, makasih udah jujur. Kapan-kapan kalau kamu lagi senggang dan pengin ngopi atau jalan, bilang aja ke <span id="pass-my-name" class="font-semibold text-neutral-800">aku</span>.
+      </p>
+      <button id="btn-back-from-pass" type="button"
+        class="py-2.5 px-6 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-medium text-sm transition cursor-pointer">
+        Eh, jadi berubah pikiran nih
+      </button>
+    </section>
+
+    <!-- Step 2: Pick Vibe -->
+    <section id="step-2" class="hidden fade-in">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-neutral-900 mb-1">
+        Asik! Mau jalan ke mana?
+      </h2>
+      <p class="text-sm text-neutral-500 mb-5">Pilih salah satu yang paling bikin kamu semangat:</p>
+
+      <div id="vibe-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <button type="button" data-vibe="Ngopi Santai" data-emoji="☕"
+          class="vibe-card text-left p-4 rounded-2xl border-2 border-neutral-100 bg-neutral-50/70 hover:bg-rose-50/40 cursor-pointer">
+          <div class="text-2xl mb-1.5">☕</div>
+          <div class="font-bold text-sm text-neutral-800">Ngopi Santai</div>
+          <div class="text-xs text-neutral-500 mt-0.5">Cafe cozy, ngobrol santai</div>
+        </button>
+
+        <button type="button" data-vibe="Culinary Hunt" data-emoji="🍜"
+          class="vibe-card text-left p-4 rounded-2xl border-2 border-neutral-100 bg-neutral-50/70 hover:bg-rose-50/40 cursor-pointer">
+          <div class="text-2xl mb-1.5">🍜</div>
+          <div class="font-bold text-sm text-neutral-800">Culinary Hunt</div>
+          <div class="text-xs text-neutral-500 mt-0.5">Cobain makanan enak bareng</div>
+        </button>
+
+        <button type="button" data-vibe="Nonton Film" data-emoji="🎬"
+          class="vibe-card text-left p-4 rounded-2xl border-2 border-neutral-100 bg-neutral-50/70 hover:bg-rose-50/40 cursor-pointer">
+          <div class="text-2xl mb-1.5">🎬</div>
+          <div class="font-bold text-sm text-neutral-800">Nonton Film</div>
+          <div class="text-xs text-neutral-500 mt-0.5">Bioskop + jajan popcorn</div>
+        </button>
+
+        <button type="button" data-vibe="Jalan Sore" data-emoji="🌅"
+          class="vibe-card text-left p-4 rounded-2xl border-2 border-neutral-100 bg-neutral-50/70 hover:bg-rose-50/40 cursor-pointer">
+          <div class="text-2xl mb-1.5">🌅</div>
+          <div class="font-bold text-sm text-neutral-800">Jalan Sore</div>
+          <div class="text-xs text-neutral-500 mt-0.5">Keliling santai, hunting sunset</div>
+        </button>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button id="btn-back-2" type="button"
+          class="px-4 py-3 rounded-2xl bg-neutral-100 hover:bg-neutral-200 text-neutral-600 font-medium text-sm transition cursor-pointer">
+          Kembali
+        </button>
+        <button id="btn-next-2" type="button" disabled
+          class="flex-1 py-3 px-5 rounded-2xl bg-rose-500 hover:bg-rose-600 disabled:bg-neutral-200 disabled:text-neutral-400 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-md shadow-rose-100 transition cursor-pointer">
+          Lanjut pilih waktu →
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 3: Pick Day & Time -->
+    <section id="step-3" class="hidden fade-in">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-neutral-900 mb-1">
+        Kapan kamu luang?
+      </h2>
+      <p class="text-sm text-neutral-500 mb-5">Atur waktu yang paling nyaman buat kamu:</p>
+
+      <div class="mb-4">
+        <label class="block text-xs font-semibold text-neutral-600 uppercase tracking-wide mb-2">Hari</label>
+        <div id="day-chips" class="flex flex-wrap gap-2">
+          <button type="button" data-day="Jumat" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Jumat</button>
+          <button type="button" data-day="Sabtu" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Sabtu</button>
+          <button type="button" data-day="Minggu" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Minggu</button>
+          <button type="button" data-day="Atur nanti aja" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Fleksibel</button>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-semibold text-neutral-600 uppercase tracking-wide mb-2">Waktu</label>
+        <div id="time-chips" class="flex flex-wrap gap-2">
+          <button type="button" data-time="Siang (13:00)" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Siang (13:00)</button>
+          <button type="button" data-time="Sore (16:00)" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Sore (16:00)</button>
+          <button type="button" data-time="Malam (19:00)" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Malam (19:00)</button>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <label for="input-note" class="block text-xs font-semibold text-neutral-600 uppercase tracking-wide mb-2">
+          Ada request tempat / makanan? (Opsional)
+        </label>
+        <input id="input-note" type="text" placeholder="Misal: matcha latte, ramen, atau bebas..."
+          class="w-full px-4 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-300 text-sm text-neutral-800 placeholder:text-neutral-400" />
+      </div>
+
+      <div class="flex gap-2.5">
+        <button id="btn-back-3" type="button"
+          class="px-4 py-3 rounded-2xl bg-neutral-100 hover:bg-neutral-200 text-neutral-600 font-medium text-sm transition cursor-pointer">
+          Kembali
+        </button>
+        <button id="btn-confirm" type="button"
+          class="flex-1 py-3 px-5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm shadow-md shadow-rose-100 transition cursor-pointer">
+          Gas, Deal! 🎉
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 4: Final Summary -->
+    <section id="step-4" class="hidden fade-in text-center">
+      <div class="text-5xl mb-3">🥳</div>
+      <h2 class="text-2xl font-extrabold text-neutral-900 mb-1">
+        Yeay, ditunggu ya!
+      </h2>
+      <p class="text-sm text-neutral-500 mb-5">
+        Ini rangkuman rencana jalan bareng <span id="summary-my-name" class="font-semibold text-neutral-700">aku</span>:
+      </p>
+
+      <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-4 text-left space-y-2.5 mb-6">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-neutral-500">Agenda</span>
+          <span id="summary-vibe" class="font-bold text-neutral-800">-</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-neutral-500">Hari</span>
+          <span id="summary-day" class="font-bold text-neutral-800">-</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-neutral-500">Waktu</span>
+          <span id="summary-time" class="font-bold text-neutral-800">-</span>
+        </div>
+        <div id="summary-note-row" class="hidden flex items-start justify-between gap-4 text-sm pt-2 border-t border-rose-200/50">
+          <span class="text-neutral-500 shrink-0">Catatan</span>
+          <span id="summary-note" class="font-medium text-neutral-800 text-right"></span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btn-copy" type="button"
+          class="w-full py-3 px-5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm shadow-md shadow-rose-100 transition cursor-pointer">
+          Salin Pesan Balasan 📋
+        </button>
+        <a id="btn-wa" href="#" target="_blank" rel="noopener noreferrer"
+          class="block w-full py-3 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm shadow-md shadow-emerald-100 transition text-center">
+          Kirim ke WhatsApp 💬
+        </a>
+        <button id="btn-restart" type="button"
+          class="w-full py-2.5 px-5 rounded-xl text-xs font-medium text-neutral-400 hover:text-neutral-600 transition cursor-pointer">
+          Ulangi dari awal
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <p class="text-[11px] text-neutral-400 mt-4 text-center">
+    Dibuat khusus buat ngajak <span id="footer-her-name">kamu</span> jalan
+  </p>
+
+  <!-- Edit Modal -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-neutral-900">Kustomisasi Pesan</h3>
+        <button id="close-edit-btn" type="button" class="text-neutral-400 hover:text-neutral-700 text-lg leading-none cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-left">
+        <div>
+          <label for="cfg-her-name" class="block text-xs font-semibold text-neutral-600 mb-1">Nama panggilan doi</label>
+          <input id="cfg-her-name" type="text" value="Kamu"
+            class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" />
+        </div>
+        <div>
+          <label for="cfg-my-name" class="block text-xs font-semibold text-neutral-600 mb-1">Nama kamu</label>
+          <input id="cfg-my-name" type="text" value="aku"
+            class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" />
+        </div>
+        <div>
+          <label for="cfg-intro" class="block text-xs font-semibold text-neutral-600 mb-1">Kalimat ajakan</label>
+          <textarea id="cfg-intro" rows="3"
+            class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300 resize-none">Lagi kepikiran terus nih, mumpung sebentar lagi akhir pekan... boleh nggak aku ngajak kamu jalan bareng?</textarea>
+        </div>
+        <div>
+          <label for="cfg-wa" class="block text-xs font-semibold text-neutral-600 mb-1">No. WhatsApp kamu (opsional, cth: 62812...)</label>
+          <input id="cfg-wa" type="tel" placeholder="6281234567890"
+            class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" />
+        </div>
+        <div>
+          <label for="cfg-days" class="block text-xs font-semibold text-neutral-600 mb-1">Pilihan hari (pisahkan dengan koma)</label>
+          <input id="cfg-days" type="text" placeholder="Sabtu, Minggu, Fleksibel"
+            class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" />
+        </div>
+        <div>
+          <label for="cfg-times" class="block text-xs font-semibold text-neutral-600 mb-1">Pilihan waktu (pisahkan dengan koma)</label>
+          <input id="cfg-times" type="text" placeholder="Siang (13:00), Sore (16:00), Malam (19:00)"
+            class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" />
+        </div>
+      </div>
+
+      <button id="save-edit-btn" type="button"
+        class="w-full mt-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm transition cursor-pointer">
+        Simpan Perubahan
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 bg-neutral-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none z-50">
+    Pesan berhasil disalin!
+  </div>
+
+  <script>
+    const state = {
+      herName: 'Kamu',
+      myName: 'aku',
+      intro: 'Lagi kepikiran terus nih, mumpung sebentar lagi akhir pekan... boleh nggak aku ngajak kamu jalan bareng?',
+      waNumber: '',
+      noCount: 0,
+      vibe: '',
+      vibeEmoji: '',
+      days: ['Sabtu', 'Minggu', 'Fleksibel'],
+      times: ['Siang (13:00)', 'Sore (16:00)', 'Malam (19:00)'],
+      day: 'Sabtu',
+      time: 'Sore (16:00)',
+      note: ''
+    };
+
+    const noMessages = [
+      'Yakin nih nggak mau? Aku traktir kopi deh ☕',
+      'Janji nggak bakal garing kok, santai aja 😊',
+      'Tombolnya pindah dulu ya, masih mikir kan? 😜',
+      'Duh, hampir dapet! Mending klik yang merah aja nggak sih?',
+      'Oke deh aku nggak maksa, tapi kalau mau lanjut tinggal klik Boleh ya ✨'
+    ];
+
+    const sections = {
+      step1: document.getElementById('step-1'),
+      stepPass: document.getElementById('step-pass'),
+      step2: document.getElementById('step-2'),
+      step3: document.getElementById('step-3'),
+      step4: document.getElementById('step-4')
+    };
+
+    const stepIndicator = document.getElementById('step-indicator');
+
+    function showSection(name, label) {
+      Object.values(sections).forEach(sec => sec.classList.add('hidden'));
+      sections[name].classList.remove('hidden');
+      sections[name].classList.remove('fade-in');
+      void sections[name].offsetWidth;
+      sections[name].classList.add('fade-in');
+      if (label) stepIndicator.textContent = label;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function fireConfetti(big = false) {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: big ? 90 : 40,
+        spread: big ? 80 : 55,
+        origin: { y: 0.65 },
+        colors: ['#e15b64', '#f472b6', '#fbbf24', '#fb7185']
+      });
+    }
+
+    function applyConfig() {
+      document.getElementById('display-her-name').textContent = state.herName;
+      document.getElementById('footer-her-name').textContent = state.herName.toLowerCase() === 'kamu' ? 'kamu' : state.herName;
+      document.getElementById('display-intro').textContent = state.intro;
+      document.getElementById('pass-my-name').textContent = state.myName;
+      document.getElementById('summary-my-name').textContent = state.myName;
+    }
+
+    function loadSavedConfig() {
+      try {
+        const raw = localStorage.getItem('ajakan_jalan_cfg');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.herName) state.herName = parsed.herName;
+        if (parsed.myName) state.myName = parsed.myName;
+        if (parsed.intro) state.intro = parsed.intro;
+        if (typeof parsed.waNumber === 'string') state.waNumber = parsed.waNumber;
+        if (Array.isArray(parsed.days) && parsed.days.length) state.days = parsed.days;
+        if (Array.isArray(parsed.times) && parsed.times.length) state.times = parsed.times;
+      } catch (e) {
+        // ignore storage errors
+      }
+      if (!state.days.includes(state.day)) state.day = state.days[0];
+      if (!state.times.includes(state.time)) state.time = state.times[0];
+      document.getElementById('cfg-her-name').value = state.herName;
+      document.getElementById('cfg-my-name').value = state.myName;
+      document.getElementById('cfg-intro').value = state.intro;
+      document.getElementById('cfg-wa').value = state.waNumber;
+      document.getElementById('cfg-days').value = state.days.join(', ');
+      document.getElementById('cfg-times').value = state.times.join(', ');
+      renderChips();
+      applyConfig();
+    }
+
+    function buildReplyText() {
+      let text = `Hai ${state.myName}! Boleh nih kita jalan bareng 😊\n`;
+      text += `• Agenda: ${state.vibeEmoji} ${state.vibe}\n`;
+      text += `• Waktu: ${state.day}, ${state.time}`;
+      if (state.note.trim()) {
+        text += `\n• Request: ${state.note.trim()}`;
+      }
+      return text;
+    }
+
+    function updateSummary() {
+      document.getElementById('summary-vibe').textContent = `${state.vibeEmoji} ${state.vibe}`;
+      document.getElementById('summary-day').textContent = state.day;
+      document.getElementById('summary-time').textContent = state.time;
+
+      const noteRow = document.getElementById('summary-note-row');
+      const noteEl = document.getElementById('summary-note');
+      if (state.note.trim()) {
+        noteEl.textContent = state.note.trim();
+        noteRow.classList.remove('hidden');
+      } else {
+        noteRow.classList.add('hidden');
+      }
+
+      const encoded = encodeURIComponent(buildReplyText());
+      const cleanWa = state.waNumber.replace(/[^0-9]/g, '');
+      const waLink = cleanWa
+        ? `https://wa.me/${cleanWa}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+      document.getElementById('btn-wa').setAttribute('href', waLink);
+    }
+
+    // Step 1 buttons
+    const btnYes = document.getElementById('btn-yes');
+    const btnNo = document.getElementById('btn-no');
+    const noHint = document.getElementById('no-hint');
+    const btnPolitePass = document.getElementById('btn-polite-pass');
+
+    btnYes.addEventListener('click', () => {
+      fireConfetti(false);
+      showSection('step2', 'Langkah 1 dari 2');
+    });
+
+    btnNo.addEventListener('click', () => {
+      state.noCount += 1;
+      const msg = noMessages[Math.min(state.noCount - 1, noMessages.length - 1)];
+      noHint.textContent = msg;
+
+      if (state.noCount < 4) {
+        const shiftX = (Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 24);
+        const shiftY = (Math.random() - 0.5) * 14;
+        btnNo.style.transform = `translate(${shiftX.toFixed(0)}px, ${shiftY.toFixed(0)}px) scale(${Math.max(0.86, 1 - state.noCount * 0.04)})`;
+      } else {
+        btnNo.style.transform = 'translate(0, 0) scale(0.95)';
+        btnPolitePass.classList.remove('hidden');
+      }
+    });
+
+    btnPolitePass.addEventListener('click', () => {
+      showSection('stepPass', 'Santai Aja');
+    });
+
+    document.getElementById('btn-back-from-pass').addEventListener('click', () => {
+      state.noCount = 0;
+      btnNo.style.transform = 'translate(0, 0)';
+      noHint.textContent = '';
+      btnPolitePass.classList.add('hidden');
+      showSection('step1', 'Sebuah Ajakan Kecil');
+    });
+
+    // Step 2: Vibe selection
+    const vibeCards = document.querySelectorAll('.vibe-card');
+    const btnNext2 = document.getElementById('btn-next-2');
+
+    vibeCards.forEach(card => {
+      card.addEventListener('click', () => {
+        vibeCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        state.vibe = card.dataset.vibe;
+        state.vibeEmoji = card.dataset.emoji;
+        btnNext2.disabled = false;
+      });
+    });
+
+    document.getElementById('btn-back-2').addEventListener('click', () => {
+      showSection('step1', 'Sebuah Ajakan Kecil');
+    });
+
+    btnNext2.addEventListener('click', () => {
+      if (!state.vibe) return;
+      showSection('step3', 'Langkah 2 dari 2');
+    });
+
+    // Step 3: Day & Time chips (dynamic)
+    function renderChips() {
+      const dayContainer = document.getElementById('day-chips');
+      const timeContainer = document.getElementById('time-chips');
+
+      if (!state.days.includes(state.day)) state.day = state.days[0];
+      if (!state.times.includes(state.time)) state.time = state.times[0];
+
+      dayContainer.innerHTML = '';
+      state.days.forEach(day => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = day;
+        btn.className = 'chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer';
+        if (day === state.day) btn.classList.add('selected');
+        btn.addEventListener('click', () => {
+          state.day = day;
+          renderChips();
+        });
+        dayContainer.appendChild(btn);
+      });
+
+      timeContainer.innerHTML = '';
+      state.times.forEach(time => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = time;
+        btn.className = 'chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer';
+        if (time === state.time) btn.classList.add('selected');
+        btn.addEventListener('click', () => {
+          state.time = time;
+          renderChips();
+        });
+        timeContainer.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-back-3').addEventListener('click', () => {
+      showSection('step2', 'Langkah 1 dari 2');
+    });
+
+    document.getElementById('btn-confirm').addEventListener('click', () => {
+      state.note = document.getElementById('input-note').value;
+      updateSummary();
+      fireConfetti(true);
+      showSection('step4', 'Deal! ✨');
+    });
+
+    // Step 4: Copy & Restart
+    document.getElementById('btn-copy').addEventListener('click', async () => {
+      const text = buildReplyText();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          throw new Error('fallback');
+        }
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+      }
+      showToast('Pesan balasan berhasil disalin! 📋');
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      state.noCount = 0;
+      state.vibe = '';
+      state.vibeEmoji = '';
+      state.note = '';
+      document.getElementById('input-note').value = '';
+      vibeCards.forEach(c => c.classList.remove('selected'));
+      btnNext2.disabled = true;
+      btnNo.style.transform = 'translate(0, 0)';
+      noHint.textContent = '';
+      btnPolitePass.classList.add('hidden');
+      showSection('step1', 'Sebuah Ajakan Kecil');
+    });
+
+    // Edit modal
+    const editModal = document.getElementById('edit-modal');
+    document.getElementById('toggle-edit-btn').addEventListener('click', () => {
+      editModal.classList.remove('hidden');
+    });
+    document.getElementById('close-edit-btn').addEventListener('click', () => {
+      editModal.classList.add('hidden');
+    });
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) editModal.classList.add('hidden');
+    });
+
+    document.getElementById('save-edit-btn').addEventListener('click', () => {
+      state.herName = document.getElementById('cfg-her-name').value.trim() || 'Kamu';
+      state.myName = document.getElementById('cfg-my-name').value.trim() || 'aku';
+      state.intro = document.getElementById('cfg-intro').value.trim() || 'Boleh nggak aku ngajak kamu jalan bareng?';
+      state.waNumber = document.getElementById('cfg-wa').value.trim();
+      const parsedDays = document.getElementById('cfg-days').value
+        .split(',').map(x => x.trim()).filter(Boolean);
+      const parsedTimes = document.getElementById('cfg-times').value
+        .split(',').map(x => x.trim()).filter(Boolean);
+      state.days = parsedDays.length ? parsedDays : ['Sabtu', 'Minggu', 'Fleksibel'];
+      state.times = parsedTimes.length ? parsedTimes : ['Siang (13:00)', 'Sore (16:00)', 'Malam (19:00)'];
+      try {
+        localStorage.setItem('ajakan_jalan_cfg', JSON.stringify({
+          herName: state.herName,
+          myName: state.myName,
+          intro: state.intro,
+          waNumber: state.waNumber,
+          days: state.days,
+          times: state.times
+        }));
+      } catch (e) {
+        // ignore storage errors
+      }
+      renderChips();
+      applyConfig();
+      editModal.classList.add('hidden');
+      showToast('Kustomisasi disimpan! ✨');
+    });
+
+    // Init
+    loadSavedConfig();
+  </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -33,6 +34,7 @@
         opacity: 0;
         transform: translateY(14px) scale(0.98);
       }
+
       to {
         opacity: 1;
         transform: translateY(0) scale(1);
@@ -40,8 +42,15 @@
     }
 
     @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      50% { transform: translateY(-8px) rotate(2deg); }
+
+      0%,
+      100% {
+        transform: translateY(0px) rotate(-2deg);
+      }
+
+      50% {
+        transform: translateY(-8px) rotate(2deg);
+      }
     }
 
     .float-icon {
@@ -78,18 +87,19 @@
     }
   </style>
 </head>
+
 <body class="flex flex-col items-center justify-center p-4 sm:p-6">
 
   <!-- Top Controls -->
-  <div class="w-full max-w-md flex items-center justify-between mb-3 px-1">
+  <!-- <div class="w-full max-w-md flex items-center justify-between mb-3 px-1">
     <div id="step-indicator" class="text-xs font-semibold text-rose-500/80 tracking-wide uppercase">
       Sebuah Ajakan Kecil
     </div>
     <button id="toggle-edit-btn" type="button"
       class="text-xs font-medium text-neutral-500 hover:text-rose-500 bg-white/80 hover:bg-white px-3 py-1.5 rounded-full border border-neutral-200/80 shadow-sm transition cursor-pointer">
       Edit buat doi ✏️
-    </button>
-  </div>
+    </button> -->
+  <!-- </div> -->
 
   <!-- Main Card -->
   <main class="glass-card w-full max-w-md rounded-3xl p-6 sm:p-8 relative overflow-hidden">
@@ -97,7 +107,8 @@
     <!-- Step 1: The Ask -->
     <section id="step-1" class="fade-in text-center">
       <div class="flex justify-center mb-5">
-        <div class="w-20 h-20 rounded-2xl bg-amber-50 flex items-center justify-center float-icon shadow-inner text-4xl" aria-hidden="true">
+        <div class="w-20 h-20 rounded-2xl bg-amber-50 flex items-center justify-center float-icon shadow-inner text-4xl"
+          aria-hidden="true">
           👋
         </div>
       </div>
@@ -134,7 +145,8 @@
       <div class="text-5xl mb-4">😌</div>
       <h2 class="text-xl font-bold text-neutral-900 mb-2">Nggak apa-apa banget kok!</h2>
       <p class="text-sm text-neutral-600 leading-relaxed mb-6">
-        Santai aja ya, makasih udah jujur. Kapan-kapan kalau kamu lagi senggang dan pengin ngopi atau jalan, bilang aja ke <span id="pass-my-name" class="font-semibold text-neutral-800">aku</span>.
+        Santai aja ya, makasih udah jujur. Kapan-kapan kalau kamu lagi senggang dan pengin ngopi atau jalan, bilang aja
+        ke <span id="pass-my-name" class="font-semibold text-neutral-800">aku</span>.
       </p>
       <button id="btn-back-from-pass" type="button"
         class="py-2.5 px-6 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-medium text-sm transition cursor-pointer">
@@ -201,19 +213,32 @@
       <div class="mb-4">
         <label class="block text-xs font-semibold text-neutral-600 uppercase tracking-wide mb-2">Hari</label>
         <div id="day-chips" class="flex flex-wrap gap-2">
-          <button type="button" data-day="Jumat" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Jumat</button>
-          <button type="button" data-day="Sabtu" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Sabtu</button>
-          <button type="button" data-day="Minggu" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Minggu</button>
-          <button type="button" data-day="Atur nanti aja" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Fleksibel</button>
+          <button type="button" data-day="Jumat"
+            class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Jumat</button>
+          <button type="button" data-day="Sabtu"
+            class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Sabtu</button>
+          <button type="button" data-day="Minggu"
+            class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Minggu</button>
+          <button type="button" data-day="Atur nanti aja"
+            class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Fleksibel</button>
         </div>
       </div>
 
       <div class="mb-4">
         <label class="block text-xs font-semibold text-neutral-600 uppercase tracking-wide mb-2">Waktu</label>
         <div id="time-chips" class="flex flex-wrap gap-2">
-          <button type="button" data-time="Siang (13:00)" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Siang (13:00)</button>
-          <button type="button" data-time="Sore (16:00)" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Sore (16:00)</button>
-          <button type="button" data-time="Malam (19:00)" class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Malam (19:00)</button>
+          <button type="button" data-time="Pagi (09:00)"
+            class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Pagi
+            (09:00)</button>
+          <button type="button" data-time="Siang (13:00)"
+            class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Siang
+            (13:00)</button>
+          <button type="button" data-time="Sore (16:00)"
+            class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Sore
+            (16:00)</button>
+          <button type="button" data-time="Malam (19:00)"
+            class="chip-btn px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 cursor-pointer">Malam
+            (19:00)</button>
         </div>
       </div>
 
@@ -260,7 +285,8 @@
           <span class="text-neutral-500">Waktu</span>
           <span id="summary-time" class="font-bold text-neutral-800">-</span>
         </div>
-        <div id="summary-note-row" class="hidden flex items-start justify-between gap-4 text-sm pt-2 border-t border-rose-200/50">
+        <div id="summary-note-row"
+          class="hidden flex items-start justify-between gap-4 text-sm pt-2 border-t border-rose-200/50">
           <span class="text-neutral-500 shrink-0">Catatan</span>
           <span id="summary-note" class="font-medium text-neutral-800 text-right"></span>
         </div>
@@ -290,11 +316,13 @@
   </p>
 
   <!-- Edit Modal -->
-  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="edit-modal"
+    class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-bold text-neutral-900">Kustomisasi Pesan</h3>
-        <button id="close-edit-btn" type="button" class="text-neutral-400 hover:text-neutral-700 text-lg leading-none cursor-pointer">✕</button>
+        <button id="close-edit-btn" type="button"
+          class="text-neutral-400 hover:text-neutral-700 text-lg leading-none cursor-pointer">✕</button>
       </div>
 
       <div class="space-y-3.5 text-left">
@@ -314,18 +342,21 @@
             class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300 resize-none">Lagi kepikiran terus nih, mumpung sebentar lagi akhir pekan... boleh nggak aku ngajak kamu jalan bareng?</textarea>
         </div>
         <div>
-          <label for="cfg-wa" class="block text-xs font-semibold text-neutral-600 mb-1">No. WhatsApp kamu (opsional, cth: 62812...)</label>
+          <label for="cfg-wa" class="block text-xs font-semibold text-neutral-600 mb-1">No. WhatsApp kamu (opsional,
+            cth: 62812...)</label>
           <input id="cfg-wa" type="tel" placeholder="6281234567890"
             class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" />
         </div>
         <div>
-          <label for="cfg-days" class="block text-xs font-semibold text-neutral-600 mb-1">Pilihan hari (pisahkan dengan koma)</label>
+          <label for="cfg-days" class="block text-xs font-semibold text-neutral-600 mb-1">Pilihan hari (pisahkan dengan
+            koma)</label>
           <input id="cfg-days" type="text" placeholder="Sabtu, Minggu, Fleksibel"
             class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" />
         </div>
         <div>
-          <label for="cfg-times" class="block text-xs font-semibold text-neutral-600 mb-1">Pilihan waktu (pisahkan dengan koma)</label>
-          <input id="cfg-times" type="text" placeholder="Siang (13:00), Sore (16:00), Malam (19:00)"
+          <label for="cfg-times" class="block text-xs font-semibold text-neutral-600 mb-1">Pilihan waktu (pisahkan
+            dengan koma)</label>
+          <input id="cfg-times" type="text" placeholder="Pagi (09:00), Siang (13:00), Sore (16:00), Malam (19:00)"
             class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" />
         </div>
       </div>
@@ -338,7 +369,8 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 bg-neutral-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none z-50">
+  <div id="toast"
+    class="toast fixed bottom-6 left-1/2 -translate-x-1/2 bg-neutral-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none z-50">
     Pesan berhasil disalin!
   </div>
 
@@ -352,7 +384,7 @@
       vibe: '',
       vibeEmoji: '',
       days: ['Sabtu', 'Minggu', 'Fleksibel'],
-      times: ['Siang (13:00)', 'Sore (16:00)', 'Malam (19:00)'],
+      times: ['Pagi (09:00)', 'Siang (13:00)', 'Sore (16:00)', 'Malam (19:00)'],
       day: 'Sabtu',
       time: 'Sore (16:00)',
       note: ''
@@ -382,7 +414,7 @@
       sections[name].classList.remove('fade-in');
       void sections[name].offsetWidth;
       sections[name].classList.add('fade-in');
-      if (label) stepIndicator.textContent = label;
+      if (label && stepIndicator) stepIndicator.textContent = label;
     }
 
     function showToast(msg) {
@@ -417,14 +449,21 @@
     function loadSavedConfig() {
       try {
         const raw = localStorage.getItem('ajakan_jalan_cfg');
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.herName) state.herName = parsed.herName;
-        if (parsed.myName) state.myName = parsed.myName;
-        if (parsed.intro) state.intro = parsed.intro;
-        if (typeof parsed.waNumber === 'string') state.waNumber = parsed.waNumber;
-        if (Array.isArray(parsed.days) && parsed.days.length) state.days = parsed.days;
-        if (Array.isArray(parsed.times) && parsed.times.length) state.times = parsed.times;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.herName) state.herName = parsed.herName;
+          if (parsed.myName) state.myName = parsed.myName;
+          if (parsed.intro) state.intro = parsed.intro;
+          if (typeof parsed.waNumber === 'string') state.waNumber = parsed.waNumber;
+          if (Array.isArray(parsed.days) && parsed.days.length) state.days = parsed.days;
+          if (Array.isArray(parsed.times) && parsed.times.length) {
+            const oldDefaultTimes = ['Siang (13:00)', 'Sore (16:00)', 'Malam (19:00)'];
+            const isOldDefault =
+              parsed.times.length === oldDefaultTimes.length &&
+              parsed.times.every((t, i) => t === oldDefaultTimes[i]);
+            if (!isOldDefault) state.times = parsed.times;
+          }
+        }
       } catch (e) {
         // ignore storage errors
       }
@@ -530,16 +569,26 @@
 
     btnNext2.addEventListener('click', () => {
       if (!state.vibe) return;
+      renderChips();
       showSection('step3', 'Langkah 2 dari 2');
     });
 
     // Step 3: Day & Time chips (dynamic)
+    function getAvailableTimes() {
+      if (state.vibe === 'Jalan Sore') {
+        const filtered = state.times.filter(time => !time.toLowerCase().includes('pagi'));
+        return filtered.length ? filtered : state.times;
+      }
+      return state.times;
+    }
+
     function renderChips() {
       const dayContainer = document.getElementById('day-chips');
       const timeContainer = document.getElementById('time-chips');
+      const availableTimes = getAvailableTimes();
 
       if (!state.days.includes(state.day)) state.day = state.days[0];
-      if (!state.times.includes(state.time)) state.time = state.times[0];
+      if (!availableTimes.includes(state.time)) state.time = availableTimes[0];
 
       dayContainer.innerHTML = '';
       state.days.forEach(day => {
@@ -556,7 +605,7 @@
       });
 
       timeContainer.innerHTML = '';
-      state.times.forEach(time => {
+      availableTimes.forEach(time => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = time;
@@ -597,7 +646,7 @@
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand('copy'); } catch (err) {}
+        try { document.execCommand('copy'); } catch (err) { }
         document.body.removeChild(ta);
       }
       showToast('Pesan balasan berhasil disalin! 📋');
@@ -619,9 +668,12 @@
 
     // Edit modal
     const editModal = document.getElementById('edit-modal');
-    document.getElementById('toggle-edit-btn').addEventListener('click', () => {
-      editModal.classList.remove('hidden');
-    });
+    const toggleEditBtn = document.getElementById('toggle-edit-btn');
+    if (toggleEditBtn) {
+      toggleEditBtn.addEventListener('click', () => {
+        editModal.classList.remove('hidden');
+      });
+    }
     document.getElementById('close-edit-btn').addEventListener('click', () => {
       editModal.classList.add('hidden');
     });
@@ -639,7 +691,7 @@
       const parsedTimes = document.getElementById('cfg-times').value
         .split(',').map(x => x.trim()).filter(Boolean);
       state.days = parsedDays.length ? parsedDays : ['Sabtu', 'Minggu', 'Fleksibel'];
-      state.times = parsedTimes.length ? parsedTimes : ['Siang (13:00)', 'Sore (16:00)', 'Malam (19:00)'];
+      state.times = parsedTimes.length ? parsedTimes : ['Pagi (09:00)', 'Siang (13:00)', 'Sore (16:00)', 'Malam (19:00)'];
       try {
         localStorage.setItem('ajakan_jalan_cfg', JSON.stringify({
           herName: state.herName,
@@ -662,4 +714,5 @@
     loadSavedConfig();
   </script>
 </body>
+
 </html>
